@@ -62,15 +62,15 @@ at an evidence file).
 
 | Run | Status |
 |---|---|
-| `bm25_basic`, `bm25` | Executed (results in `benchmark/results/`) |
-| `dense`, `hybrid`, `hybrid_rerank` | Not yet executed: Hugging Face was unreachable in the environment used. Runs in the `retrieval-models` CI job or locally. |
+| `bm25_basic`, `bm25` | Executed (results in `benchmark/results/`; same numbers in CI) |
+| `dense`, `hybrid`, `hybrid_rerank` | Executed in the `retrieval-models` CI job ([run 48303478223](https://github.com/mirzaasadijaz/Agentic-RAG-with-LangGraph-Hybrid-Search-Reranking/actions/runs/48303478223)): Recall@4 0.931 / 1.000 / 1.000, MRR 0.839 / 0.894 / 0.908, p50 latency 14.0 / 14.6 / 184.2 ms. Full output is the run's `retrieval-benchmark` artifact. |
 | Answer benchmark | Not yet executed: needs LLM API keys. |
 
 The production tokenizer change alone raised BM25 Recall@4 from 0.776 to
 0.862 and MRR from 0.626 to 0.828 on this dataset, mostly because stop words
 like "what" and "does" no longer outrank the one rare keyword in a question.
-BM25 still misses half of the paraphrased facts, which is the gap dense
-retrieval is meant to close.
+BM25 still misses half of the paraphrased facts; dense retrieval closes most of
+that gap and hybrid fusion closes the rest on this dataset.
 
 ## Caveats
 

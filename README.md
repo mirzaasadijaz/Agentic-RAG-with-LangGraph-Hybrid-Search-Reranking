@@ -129,23 +129,24 @@ has 34 questions: 10 factual, 8 paraphrased, 6 exact-keyword, 5 multi-passage
 and 5 unanswerable, each with a reference answer and evidence passages.
 Methodology and caveats: [`docs/BENCHMARK.md`](docs/BENCHMARK.md).
 
-Results actually executed so far (k = 4, 29 answerable questions,
-[`benchmark/results/`](benchmark/results/)):
+Results from the `retrieval-models` GitHub Actions job ([run 48303478223](https://github.com/mirzaasadijaz/Agentic-RAG-with-LangGraph-Hybrid-Search-Reranking/actions/runs/48303478223),
+commit `ef4d187`, Python 3.12, CPU runner; k = 4, 29 answerable questions,
+same 61 chunks for every mode). The full JSON/CSV/Markdown output is the
+run's `retrieval-benchmark` artifact.
 
 | Mode | Recall@4 | Precision@4 | MRR | p50 latency |
 |---|---|---|---|---|
 | BM25, original whitespace tokenizer | 0.776 | 0.241 | 0.626 | 0.2 ms |
-| BM25, improved tokenizer (used in production) | 0.862 | 0.276 | 0.828 | 0.1 ms |
-| Dense only | not yet run | | | |
-| Hybrid | not yet run | | | |
-| Hybrid + rerank | not yet run | | | |
+| BM25, improved tokenizer | 0.862 | 0.276 | 0.828 | 0.1 ms |
+| Dense only (`bge-small-en-v1.5`) | 0.931 | 0.293 | 0.839 | 14.0 ms |
+| Hybrid (dense + BM25, RRF) | 1.000 | 0.302 | 0.894 | 14.6 ms |
+| **Hybrid + rerank (production)** | **1.000** | **0.328** | **0.908** | 184.2 ms |
 
-The dense, hybrid and reranked modes need the embedding and reranker models
-from Hugging Face, which could not be downloaded in the environment where
-these numbers were produced. They run automatically in the
-`retrieval-models` CI job (results uploaded as a build artifact) or locally
-with `python ingest.py && python compare_retrieval.py --benchmark`. This table
-will be completed from those results; no numbers are estimated.
+Hybrid retrieval found every required fact in the top 4 for all 29 answerable
+questions; reranking then pushed the relevant passage higher (MRR 0.894 →
+0.908) at the cost of about 170 ms of CPU time per query. The corpus is small,
+so treat these as a comparison between modes rather than a production
+accuracy claim (see [`docs/BENCHMARK.md`](docs/BENCHMARK.md)).
 
 Answer-level metrics (correctness, citation precision, abstention) come from
 `python evaluate_answers.py`, which needs LLM API keys and has not been run yet.
@@ -309,8 +310,8 @@ an artifact); and a Docker build with an import/graph smoke test.
   documents but not for very large corpora.
 - Rate limits are per process; multiple replicas need a shared store (e.g. Redis).
   Behind a reverse proxy, per-client limits may see the proxy's IP.
-- Dense/hybrid/rerank benchmark numbers and answer-level metrics have not been
-  executed yet (see [Benchmark results](#benchmark-results)).
+- Answer-level metrics (correctness, citation precision, abstention) have not
+  been executed yet; they need LLM API keys.
 - Scanned PDFs need OCR before indexing.
 
 ## Security considerations
