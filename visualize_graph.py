@@ -2,9 +2,10 @@
 Export the agentic RAG graph as a Mermaid source file and a PNG image.
 
 Usage:
-    python draw_graph.py
+    python visualize_graph.py
+
+No API keys needed: building the graph never creates an LLM client.
 """
-from src import config
 from src.graph import build_graph
 
 MERMAID_PATH = "graph_diagram.mmd"
@@ -12,7 +13,6 @@ PNG_PATH = "graph_diagram.png"
 
 
 def main():
-    config.check_required_api_keys()
     app = build_graph()
     graph = app.get_graph()
 

@@ -8,6 +8,10 @@ config.py. By default grading runs on Groq (fast + cheap) and generation
 runs on Google Gemini (stronger output quality), but either role can point
 at either provider, or the same one, purely through .env - nothing else in
 the codebase needs to change.
+
+Every client gets an explicit request timeout and a bounded number of
+client-side retries (LLM_TIMEOUT_SECONDS / LLM_MAX_RETRIES), so a slow or
+failing provider cannot hang a request.
 """
 from . import config
 
@@ -18,12 +22,22 @@ def _build_chat_model(provider: str, model: str, temperature: float):
     if provider == "groq":
         from langchain_groq import ChatGroq
 
-        return ChatGroq(model=model, temperature=temperature)
+        return ChatGroq(
+            model=model,
+            temperature=temperature,
+            timeout=config.LLM_TIMEOUT_SECONDS,
+            max_retries=config.LLM_MAX_RETRIES,
+        )
 
     if provider == "google":
         from langchain_google_genai import ChatGoogleGenerativeAI
 
-        return ChatGoogleGenerativeAI(model=model, temperature=temperature)
+        return ChatGoogleGenerativeAI(
+            model=model,
+            temperature=temperature,
+            timeout=config.LLM_TIMEOUT_SECONDS,
+            max_retries=config.LLM_MAX_RETRIES,
+        )
 
     raise ValueError(f"Unknown LLM provider {provider!r}. Use 'groq' or 'google'.")
 

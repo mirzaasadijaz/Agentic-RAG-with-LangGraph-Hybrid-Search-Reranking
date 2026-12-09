@@ -7,6 +7,10 @@
 # Secrets: never bake real credentials into an image layer.
 # (.env.example is only a template, so it stays.)
 .env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+data/private
 
 # Generated at runtime; docker-compose.yml provides these as volumes instead
 chroma_db
@@ -21,6 +25,8 @@ chroma_db
 venv
 
 # Not needed inside the image
+tests
+benchmark/results
 Dockerfile
 docker-compose.yml
 .dockerignore

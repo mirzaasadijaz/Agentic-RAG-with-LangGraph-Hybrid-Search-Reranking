@@ -5,22 +5,32 @@ config:
 ---
 graph TD;
 	__start__([<p>__start__</p>]):::first
+	contextualize(contextualize)
 	retrieve(retrieve)
 	grade_documents(grade_documents)
 	generate(generate)
 	transform_query(transform_query)
 	web_search(web_search)
+	chitchat(chitchat)
+	abstain(abstain)
 	__end__([<p>__end__</p>]):::last
-	__start__ -. &nbsp;vectorstore&nbsp; .-> retrieve;
-	__start__ -.-> web_search;
-	generate -. &nbsp;useful&nbsp; .-> __end__;
+	__start__ --> contextualize;
+	contextualize -.-> chitchat;
+	contextualize -. &nbsp;vectorstore&nbsp; .-> retrieve;
+	contextualize -.-> web_search;
+	generate -. &nbsp;end&nbsp; .-> __end__;
+	generate -.-> abstain;
 	generate -. &nbsp;not supported&nbsp; .-> transform_query;
+	grade_documents -.-> abstain;
 	grade_documents -.-> generate;
 	grade_documents -.-> transform_query;
 	grade_documents -.-> web_search;
 	retrieve --> grade_documents;
 	transform_query --> retrieve;
-	web_search --> generate;
+	web_search -.-> abstain;
+	web_search -.-> generate;
+	abstain --> __end__;
+	chitchat --> __end__;
 	classDef default fill:#f2f0ff,line-height:1.2
 	classDef first fill-opacity:0
 	classDef last fill:#bfb6fc

@@ -1,18 +1,23 @@
-# Run the agent in a container. Typical flow:
+# Run DocAnswer in a container. Typical flow:
 #
-#   cp .env.example .env                  # then fill in your API keys
+#   cp .env.example .env                              # then fill in your API keys
 #   docker compose build
-#   docker compose up                     # Use UP for Streamlit, not run!
+#   docker compose run --rm docanswer ingest.py       # build the search index once
+#   docker compose up                                 # then open http://localhost:8502
 #
+# For a public demo, set PUBLIC_DEMO=true in .env (uploads off, errors hidden,
+# rate limits on) and AUTO_INGEST=true so the index builds on first start.
 services:
-  agentic-rag:
+  docanswer:
     build: .
     image: mirzaasadijaz/agentic-rag-langgraph:latest
     env_file: .env
+    environment:
+      # ./data is mounted read-only below, so in-app uploads can't work here.
+      ENABLE_UPLOADS: "false"
     ports:
-      - "8502:8501" 
-    stdin_open: true 
-    tty: true
+      - "8502:8501"
+    restart: unless-stopped
     volumes:
       # Source documents: edit them on your machine, then re-run ingest.py.
       # Read-only, since the container never writes here.
@@ -22,7 +27,6 @@ services:
       - chroma-db:/app/chroma_db
       - model-cache:/app/.cache
 
-# THIS SECTION IS REQUIRED AT THE BOTTOM
 volumes:
   chroma-db:
   model-cache:

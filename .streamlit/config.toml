@@ -1,0 +1,11 @@
+# Streamlit settings for DocAnswer (secrets never go here; use .env).
+[client]
+toolbarMode = "minimal"        # hide developer menu items such as "Deploy"
+showErrorDetails = "none"      # never show raw tracebacks to visitors
+
+[server]
+maxUploadSize = 10             # MB; keep in line with MAX_UPLOAD_MB
+enableXsrfProtection = true
+
+[browser]
+gatherUsageStats = false

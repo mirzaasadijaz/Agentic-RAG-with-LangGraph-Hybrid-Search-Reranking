@@ -1,7 +1,9 @@
 """
 Web search fallback, used when the vectorstore has nothing relevant for the
 question (either the router sent us straight here, or grading + retries
-came up empty). Requires a free Tavily API key: https://tavily.com
+came up empty). Disabled unless WEB_SEARCH_ENABLED=true, so a private
+knowledge base never sends questions to an external API by default.
+Requires a free Tavily API key: https://tavily.com
 """
 import os
 
@@ -12,6 +14,8 @@ _web_search_tool = None
 
 def get_web_search_tool():
     global _web_search_tool
+    if not config.WEB_SEARCH_ENABLED:
+        raise RuntimeError("Web search is disabled (set WEB_SEARCH_ENABLED=true to enable it).")
     if _web_search_tool is None:
         if not os.getenv("TAVILY_API_KEY"):
             raise RuntimeError(

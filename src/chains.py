@@ -56,3 +56,7 @@ def build_answer_grader():
 
 def build_rewriter():
     return prompts.rewrite_prompt | get_grading_llm() | StrOutputParser()
+
+def build_contextualizer():
+    """Turns a follow-up ("what about Enterprise?") into a standalone question."""
+    return prompts.contextualize_prompt | get_grading_llm() | StrOutputParser()

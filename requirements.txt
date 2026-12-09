@@ -29,7 +29,9 @@ langchain-tavily>=0.2.18
 pydantic>=2.13.5
 python-dotenv>=1.2.2
 
-streamlit
+# Demo UI. 1.45+ provides st.context.ip_address (per-client rate limiting).
+streamlit>=1.45.0
 
-pymupdf
-docx2txt
+# Document loaders: PDF (note: PyMuPDF is AGPL-3.0 licensed) and Word.
+pymupdf>=1.24.0
+docx2txt>=0.8

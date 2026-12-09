@@ -8,10 +8,21 @@ venv/
 
 # Secrets: never commit real keys (.env.example is the safe template)
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+.streamlit/secrets.toml
 
 # Generated at runtime: the vector index and downloaded model caches
 chroma_db/
 .cache/
+
+# Private documents: keep your own files out of Git. Only the fictional
+# sample knowledge base in data/sample_docs is tracked.
+data/private/
+data/uploads/
 
 # OS / editor
 .DS_Store

@@ -1,0 +1,155 @@
+{
+  "generated_at": "2026-12-08T12:59:15+00:00",
+  "git_commit": "0afcfc5-dirty",
+  "dataset": {
+    "path": "benchmark/eval_dataset.jsonl",
+    "sha256": "656c64437f56e0ae",
+    "questions": 34,
+    "answerable": 29,
+    "categories": [
+      "factual",
+      "keyword",
+      "multi_passage",
+      "paraphrase",
+      "unanswerable"
+    ]
+  },
+  "corpus": {
+    "chunks": 61,
+    "fingerprint": "b62b9cbd799af35c",
+    "dense_index": {
+      "state": "missing",
+      "message": "Dense index not built yet. Run `python ingest.py`."
+    }
+  },
+  "settings": {
+    "k": 4,
+    "repeats": 3,
+    "grading": "groq:openai/gpt-oss-20b",
+    "generation": "google:gemini-flash-latest",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "reranker_model": "ms-marco-MiniLM-L-12-v2",
+    "dense_k": 6,
+    "sparse_k": 6,
+    "weights": [
+      0.5,
+      0.5
+    ],
+    "rerank_top_n": 4,
+    "web_search_enabled": false,
+    "max_retries": 2,
+    "public_demo": false,
+    "chunk_size": 500,
+    "chunk_overlap": 50
+  },
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
+    "langchain-core": "1.9.2",
+    "langchain-classic": "1.1.0",
+    "langchain-chroma": "1.2.0",
+    "chromadb": "1.5.9",
+    "rank-bm25": "0.2.2",
+    "flashrank": "0.2.10",
+    "sentence-transformers": null,
+    "torch": null
+  },
+  "modes": {
+    "bm25_basic": {
+      "questions": 29,
+      "recall_at_k": 0.7759,
+      "precision_at_k": 0.2414,
+      "hit_rate_at_k": 0.7931,
+      "mrr": 0.6264,
+      "latency_ms_mean": 0.14,
+      "latency_ms_p50": 0.13,
+      "latency_ms_p95": 0.25,
+      "status": "ok",
+      "setup_seconds": 0.0,
+      "by_category": {
+        "factual": {
+          "questions": 10,
+          "recall_at_k": 0.9,
+          "precision_at_k": 0.275,
+          "hit_rate_at_k": 0.9,
+          "mrr": 0.8
+        },
+        "keyword": {
+          "questions": 6,
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "hit_rate_at_k": 1.0,
+          "mrr": 0.7222
+        },
+        "multi_passage": {
+          "questions": 5,
+          "recall_at_k": 0.9,
+          "precision_at_k": 0.35,
+          "hit_rate_at_k": 1.0,
+          "mrr": 0.9
+        },
+        "paraphrase": {
+          "questions": 8,
+          "recall_at_k": 0.375,
+          "precision_at_k": 0.125,
+          "hit_rate_at_k": 0.375,
+          "mrr": 0.1667
+        }
+      }
+    },
+    "bm25": {
+      "questions": 29,
+      "recall_at_k": 0.8621,
+      "precision_at_k": 0.2759,
+      "hit_rate_at_k": 0.8621,
+      "mrr": 0.8276,
+      "latency_ms_mean": 0.09,
+      "latency_ms_p50": 0.09,
+      "latency_ms_p95": 0.13,
+      "status": "ok",
+      "setup_seconds": 0.0,
+      "by_category": {
+        "factual": {
+          "questions": 10,
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.3,
+          "hit_rate_at_k": 1.0,
+          "mrr": 0.95
+        },
+        "keyword": {
+          "questions": 6,
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0
+        },
+        "multi_passage": {
+          "questions": 5,
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.5,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0
+        },
+        "paraphrase": {
+          "questions": 8,
+          "recall_at_k": 0.5,
+          "precision_at_k": 0.125,
+          "hit_rate_at_k": 0.5,
+          "mrr": 0.4375
+        }
+      }
+    },
+    "dense": {
+      "status": "not_run",
+      "reason": "dense index missing: Dense index not built yet. Run `python ingest.py`."
+    },
+    "hybrid": {
+      "status": "not_run",
+      "reason": "dense index missing: Dense index not built yet. Run `python ingest.py`."
+    },
+    "hybrid_rerank": {
+      "status": "not_run",
+      "reason": "dense index missing: Dense index not built yet. Run `python ingest.py`."
+    }
+  }
+}
