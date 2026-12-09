@@ -26,7 +26,7 @@ def real_pipeline(tmp_path_factory):
     old = config.CHROMA_DIR
     config.CHROMA_DIR = persist
     try:
-        yield chunks, retrieval.build_pipeline(chunks, rerank=True)
+        yield chunks, retrieval.build_pipeline(chunks, rerank=True), persist
     finally:
         config.CHROMA_DIR = old
 
@@ -38,7 +38,7 @@ def real_pipeline(tmp_path_factory):
     ("How many days of paid vacation do full-time employees get?", "company_policies.pdf", "25 days"),
 ])
 def test_hybrid_rerank_finds_the_evidence(real_pipeline, question, source, phrase):
-    _, pipeline = real_pipeline
+    _, pipeline, _ = real_pipeline
     docs = pipeline.invoke(question)
     assert len(docs) <= config.RERANK_TOP_N
     assert any(is_relevant(d, [{"source": source, "contains": phrase}]) for d in docs)
@@ -46,5 +46,7 @@ def test_hybrid_rerank_finds_the_evidence(real_pipeline, question, source, phras
 
 
 def test_index_manifest_is_ok_after_build(real_pipeline):
-    chunks, _ = real_pipeline
-    assert retrieval.index_status(chunks)["state"] == "ok"
+    # Pass the directory explicitly: the autouse fixture in conftest.py points
+    # config.CHROMA_DIR at a fresh temp dir for every test function.
+    chunks, _, persist = real_pipeline
+    assert retrieval.index_status(chunks, persist)["state"] == "ok"
