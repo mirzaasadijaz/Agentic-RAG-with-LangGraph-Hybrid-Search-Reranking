@@ -1,0 +1,59 @@
+mode,id,category,recall,precision,rr,first_relevant_rank,retrieved
+bm25_basic,q01,factual,1.0,0.5,1.0,1,pricing_plans.md#Business Plan#0 | pricing_plans.md#Plan Summary#0 | faq.md#What is the uptime guarantee?#0 | product_guide.md#Integrations#0
+bm25_basic,q02,factual,1.0,0.25,0.5,2,faq.md#What happens to my files if I downgrade?#0 | pricing_plans.md#Free Plan#0 | product_guide.md#Error Codes#2 | company_overview.md#Company Values#0
+bm25_basic,q03,factual,1.0,0.25,1.0,1,product_guide.md#File Size Limits#0 | product_guide.md#Sync and Selective Sync#0 | product_guide.md#Error Codes#1 | support_procedures.md#Closing Tickets#0
+bm25_basic,q04,factual,1.0,0.25,1.0,1,faq.md#Can I try a paid plan before buying?#0 | faq.md#How do I change the email address on my account?#0 | company_policies.pdf#p1#0 | faq.md#Can I share files with people who do not have a LumenVault account?#0
+bm25_basic,q05,factual,1.0,0.5,1.0,1,faq.md#What is the uptime guarantee?#0 | faq.md#What happens to my files if I downgrade?#0 | pricing_plans.md#Enterprise Plan#0 | company_overview.md#Company Values#0
+bm25_basic,q06,factual,1.0,0.25,1.0,1,company_policies.pdf#p3#1 | faq.md#How do I export all my data?#0 | faq.md#How do I change the email address on my account?#0 | product_guide.md#Error Codes#1
+bm25_basic,q07,factual,1.0,0.25,0.5,2,company_policies.pdf#p1#2 | company_overview.md#Leadership#0 | company_policies.pdf#p1#1 | company_policies.pdf#p1#0
+bm25_basic,q08,factual,1.0,0.25,1.0,1,company_policies.pdf#p1#0 | pricing_plans.md#Free Plan#0 | support_procedures.md#Closing Tickets#0 | company_policies.pdf#p1#1
+bm25_basic,q09,factual,1.0,0.25,1.0,1,support_procedures.md#Severity Levels and Response Targets#1 | support_procedures.md#Escalation Procedure#0 | support_procedures.md#Closing Tickets#0 | faq.md#What is the uptime guarantee?#0
+bm25_basic,q10,factual,0.0,0.0,0.0,,faq.md#Does LumenVault use my files to train AI models?#0 | company_overview.md#Company Values#0 | faq.md#What happens to my files if I downgrade?#0 | support_procedures.md#Closing Tickets#0
+bm25_basic,q11,paraphrase,1.0,0.25,0.5,2,faq.md#What happens to my files if I downgrade?#0 | product_guide.md#Error Codes#2 | company_overview.md#Offices and Data Centers#1 | pricing_plans.md#Enterprise Plan#0
+bm25_basic,q12,paraphrase,0.0,0.0,0.0,,faq.md#What happens to my files if I downgrade?#0 | faq.md#How do I export all my data?#0 | faq.md#Can I try a paid plan before buying?#0 | faq.md#How do I change the email address on my account?#0
+bm25_basic,q13,paraphrase,1.0,0.5,0.3333,3,faq.md#Is there a student discount?#0 | faq.md#How do I export all my data?#0 | faq.md#Does LumenVault use my files to train AI models?#0 | company_overview.md#Company Values#0
+bm25_basic,q14,paraphrase,0.0,0.0,0.0,,faq.md#How do I export all my data?#0 | faq.md#How do I change the email address on my account?#0 | faq.md#Can I share files with people who do not have a LumenVault account?#0 | faq.md#Where can I check if LumenVault is down?#0
+bm25_basic,q15,paraphrase,0.0,0.0,0.0,,faq.md#Is there a student discount?#0 | pricing_plans.md#Storage Overage#0 | pricing_plans.md#Plan Summary#0 | company_policies.pdf#p3#0
+bm25_basic,q16,paraphrase,1.0,0.25,0.5,2,faq.md#Is there a student discount?#0 | company_policies.pdf#p3#0 | product_guide.md#Sync and Selective Sync#0 | company_policies.pdf#p1#0
+bm25_basic,q17,paraphrase,0.0,0.0,0.0,,faq.md#How do I export all my data?#0 | company_policies.pdf#p4#1 | support_procedures.md#Identity Verification#0 | company_policies.pdf#p3#1
+bm25_basic,q18,paraphrase,0.0,0.0,0.0,,faq.md#What happens to my files if I downgrade?#0 | faq.md#How do I change the email address on my account?#0 | faq.md#How do I export all my data?#0 | product_guide.md#Supported Platforms#0
+bm25_basic,q19,keyword,1.0,0.25,1.0,1,product_guide.md#Error Codes#1 | support_procedures.md#Closing Tickets#0 | support_procedures.md#Data Recovery Requests#0 | support_procedures.md#Refund Requests#0
+bm25_basic,q20,keyword,1.0,0.25,0.5,2,faq.md#What happens to my files if I downgrade?#0 | product_guide.md#Error Codes#1 | faq.md#Does LumenVault use my files to train AI models?#0 | company_overview.md#Company Values#0
+bm25_basic,q21,keyword,1.0,0.25,1.0,1,product_guide.md#Desktop Client Troubleshooting#0 | faq.md#What happens to my files if I downgrade?#0 | product_guide.md#Error Codes#1 | faq.md#Does LumenVault use my files to train AI models?#0
+bm25_basic,q22,keyword,1.0,0.25,0.5,2,faq.md#What is the uptime guarantee?#0 | pricing_plans.md#Discounts#0 | faq.md#What happens to my files if I downgrade?#0 | product_guide.md#Error Codes#1
+bm25_basic,q23,keyword,1.0,0.25,0.3333,3,faq.md#Does LumenVault use my files to train AI models?#0 | support_procedures.md#LumenVault Customer Support Procedures#0 | pricing_plans.md#Business Plan#0 | support_procedures.md#Closing Tickets#0
+bm25_basic,q24,keyword,1.0,0.25,1.0,1,product_guide.md#Integrations#0 | product_guide.md#Error Codes#1 | faq.md#What is the uptime guarantee?#0 | company_policies.pdf#p2#2
+bm25_basic,q25,multi_passage,1.0,0.5,1.0,1,product_guide.md#Version History and File Recovery#0 | pricing_plans.md#Plus Plan#0 | faq.md#How do I change the email address on my account?#0 | company_policies.pdf#p1#0
+bm25_basic,q26,multi_passage,1.0,0.5,1.0,1,product_guide.md#Error Codes#2 | pricing_plans.md#Storage Overage#0 | faq.md#What happens to my files if I downgrade?#0 | faq.md#How do I change the email address on my account?#0
+bm25_basic,q27,multi_passage,0.5,0.25,1.0,1,support_procedures.md#Severity Levels and Response Targets#1 | support_procedures.md#Escalation Procedure#0 | support_procedures.md#Closing Tickets#0 | faq.md#Does LumenVault use my files to train AI models?#0
+bm25_basic,q28,multi_passage,1.0,0.25,0.5,2,pricing_plans.md#Business Plan#0 | company_policies.pdf#p1#1 | faq.md#How do I change the email address on my account?#0 | faq.md#How do I export all my data?#0
+bm25_basic,q29,multi_passage,1.0,0.25,1.0,1,support_procedures.md#Data Recovery Requests#0 | faq.md#What happens to my files if I downgrade?#0 | faq.md#Can I try a paid plan before buying?#0 | faq.md#Can I share files with people who do not have a LumenVault account?#0
+bm25,q01,factual,1.0,0.5,1.0,1,pricing_plans.md#Business Plan#0 | pricing_plans.md#Plan Summary#0 | faq.md#What is the uptime guarantee?#0 | pricing_plans.md#Storage Overage#0
+bm25,q02,factual,1.0,0.25,0.5,2,faq.md#What happens to my files if I downgrade?#0 | pricing_plans.md#Free Plan#0 | product_guide.md#Error Codes#2 | pricing_plans.md#Storage Overage#0
+bm25,q03,factual,1.0,0.25,1.0,1,product_guide.md#File Size Limits#0 | product_guide.md#Sync and Selective Sync#0 | product_guide.md#Version History and File Recovery#0 | product_guide.md#Error Codes#1
+bm25,q04,factual,1.0,0.25,1.0,1,faq.md#Can I try a paid plan before buying?#0 | pricing_plans.md#Free Plan#0 | support_procedures.md#Support Channels by Plan#0 | company_policies.pdf#p1#0
+bm25,q05,factual,1.0,0.5,1.0,1,faq.md#What is the uptime guarantee?#0 | pricing_plans.md#Enterprise Plan#0 | faq.md#What happens to my files if I downgrade?#0 | company_overview.md#Offices and Data Centers#2
+bm25,q06,factual,1.0,0.25,1.0,1,company_policies.pdf#p3#1 | company_policies.pdf#p3#0 | pricing_plans.md#Refunds and Cancellation#0 | company_policies.pdf#p4#0
+bm25,q07,factual,1.0,0.25,1.0,1,company_overview.md#Leadership#0 | company_policies.pdf#p1#2 | company_policies.pdf#p1#1 | faq.md#How do I export all my data?#0
+bm25,q08,factual,1.0,0.25,1.0,1,company_policies.pdf#p1#0 | support_procedures.md#Data Recovery Requests#0 | support_procedures.md#Closing Tickets#0 | pricing_plans.md#Free Plan#0
+bm25,q09,factual,1.0,0.25,1.0,1,support_procedures.md#Severity Levels and Response Targets#1 | support_procedures.md#Escalation Procedure#0 | support_procedures.md#Closing Tickets#0 | support_procedures.md#Severity Levels and Response Targets#0
+bm25,q10,factual,1.0,0.25,1.0,1,company_overview.md#Offices and Data Centers#1 | faq.md#Does LumenVault use my files to train AI models?#0 | faq.md#How do I export all my data?#0 | company_overview.md#Company Values#0
+bm25,q11,paraphrase,1.0,0.25,1.0,1,product_guide.md#Error Codes#2 | faq.md#What happens to my files if I downgrade?#0 | product_guide.md#Sync and Selective Sync#0 | product_guide.md#Supported Platforms#0
+bm25,q12,paraphrase,0.0,0.0,0.0,,company_policies.pdf#p3#1 | faq.md#What happens to my files if I downgrade?#0 | faq.md#Can I try a paid plan before buying?#0 | product_guide.md#Desktop Client Troubleshooting#0
+bm25,q13,paraphrase,0.0,0.0,0.0,,company_policies.pdf#p2#0 | company_policies.pdf#p1#2 | faq.md#How do I export all my data?#0 | company_overview.md#Offices and Data Centers#0
+bm25,q14,paraphrase,0.0,0.0,0.0,,company_policies.pdf#metadata | faq.md#What happens to my files if I downgrade?#0 | product_guide.md#Error Codes#1 | product_guide.md#Desktop Client Troubleshooting#0
+bm25,q15,paraphrase,0.0,0.0,0.0,,pricing_plans.md#Plan Summary#0 | support_procedures.md#Closing Tickets#0 | support_procedures.md#Data Recovery Requests#0 | support_procedures.md#Refund Requests#0
+bm25,q16,paraphrase,1.0,0.25,1.0,1,company_policies.pdf#p3#0 | faq.md#Is there a student discount?#0 | support_procedures.md#Refund Requests#0 | product_guide.md#Sync and Selective Sync#0
+bm25,q17,paraphrase,1.0,0.25,1.0,1,company_policies.pdf#p1#2 | company_policies.pdf#p1#1 | company_overview.md#About LumenVault#0 | company_overview.md#Offices and Data Centers#1
+bm25,q18,paraphrase,1.0,0.25,0.5,2,product_guide.md#Sync and Selective Sync#0 | product_guide.md#Desktop Client Troubleshooting#0 | product_guide.md#Supported Platforms#0 | company_policies.pdf#p3#0
+bm25,q19,keyword,1.0,0.25,1.0,1,product_guide.md#Error Codes#1 | support_procedures.md#Closing Tickets#0 | support_procedures.md#Data Recovery Requests#0 | support_procedures.md#Refund Requests#0
+bm25,q20,keyword,1.0,0.25,1.0,1,product_guide.md#Error Codes#1 | support_procedures.md#Closing Tickets#0 | support_procedures.md#Data Recovery Requests#0 | support_procedures.md#Refund Requests#0
+bm25,q21,keyword,1.0,0.25,1.0,1,product_guide.md#Desktop Client Troubleshooting#0 | faq.md#How do I export all my data?#0 | faq.md#Can I share files with people who do not have a LumenVault account?#0 | product_guide.md#File Size Limits#0
+bm25,q22,keyword,1.0,0.25,1.0,1,pricing_plans.md#Discounts#0 | company_policies.pdf#p2#1 | company_overview.md#Product Line#0 | faq.md#Where can I check if LumenVault is down?#0
+bm25,q23,keyword,1.0,0.25,1.0,1,pricing_plans.md#Business Plan#0 | support_procedures.md#Escalation Procedure#0 | support_procedures.md#Refund Requests#0 | pricing_plans.md#Plan Summary#0
+bm25,q24,keyword,1.0,0.25,1.0,1,product_guide.md#Integrations#0 | product_guide.md#Error Codes#1 | company_policies.pdf#p2#2 | faq.md#What happens to my files if I downgrade?#0
+bm25,q25,multi_passage,1.0,0.75,1.0,1,product_guide.md#Version History and File Recovery#0 | pricing_plans.md#Plus Plan#0 | pricing_plans.md#Free Plan#0 | support_procedures.md#Data Recovery Requests#0
+bm25,q26,multi_passage,1.0,0.5,1.0,1,product_guide.md#Error Codes#2 | pricing_plans.md#Storage Overage#0 | pricing_plans.md#Plus Plan#0 | product_guide.md#Error Codes#0
+bm25,q27,multi_passage,1.0,0.5,1.0,1,support_procedures.md#Severity Levels and Response Targets#1 | support_procedures.md#Escalation Procedure#0 | support_procedures.md#Support Channels by Plan#0 | support_procedures.md#Severity Levels and Response Targets#0
+bm25,q28,multi_passage,1.0,0.25,1.0,1,company_policies.pdf#p1#1 | pricing_plans.md#Business Plan#0 | product_guide.md#Desktop Client Troubleshooting#0 | faq.md#What happens to my files if I downgrade?#0
+bm25,q29,multi_passage,1.0,0.5,1.0,1,support_procedures.md#Data Recovery Requests#0 | product_guide.md#Security Features#0 | support_procedures.md#LumenVault Customer Support Procedures#0 | company_policies.pdf#p2#0
