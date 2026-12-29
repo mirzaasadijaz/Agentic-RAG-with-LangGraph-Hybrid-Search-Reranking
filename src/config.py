@@ -141,10 +141,27 @@ GLOBAL_RATE_LIMIT_PER_MINUTE = _env_int("GLOBAL_RATE_LIMIT_PER_MINUTE", 60, 1, 1
 PUBLIC_DEMO = _env_bool("PUBLIC_DEMO", False)
 ENABLE_UPLOADS = _env_bool("ENABLE_UPLOADS", not PUBLIC_DEMO)
 MAX_UPLOAD_MB = _env_int("MAX_UPLOAD_MB", 10, 1, 200)
+MAX_UPLOAD_FILES = _env_int("MAX_UPLOAD_FILES", 10, 1, 100)
+# Adding public web pages by URL makes the server fetch an address a user
+# chose, so it is opt-in and always off in public demo mode. See
+# src/webpages.py for the address checks.
+ENABLE_URL_INGEST = _env_bool("ENABLE_URL_INGEST", False) and not PUBLIC_DEMO
+CRAWL_MAX_PAGES = _env_int("CRAWL_MAX_PAGES", 10, 1, 25)
+WEB_PAGE_MAX_MB = _env_int("WEB_PAGE_MAX_MB", 2, 1, 20)
+WEB_FETCH_TIMEOUT_SECONDS = _env_float("WEB_FETCH_TIMEOUT_SECONDS", 60.0, 5.0, 300.0)
+# Subfolder of DATA_DIR where fetched pages are saved as Markdown.
+WEB_PAGES_FOLDER = "web_pages"
 DEBUG = _env_bool("DEBUG", False)
 # Build the dense index at app start-up if it is missing or stale (handy for
 # container deployments where nobody runs `python ingest.py` by hand).
 AUTO_INGEST = _env_bool("AUTO_INGEST", False)
+
+# ----------------------------------------------------------- HTTP API (api.py)
+# When set, every endpoint except the health check needs this key. Endpoints
+# that change the knowledge base stay disabled until it is set.
+API_KEY = os.getenv("DOCANSWER_API_KEY", "").strip()
+# Browser origins allowed to call the API, comma-separated. None by default.
+API_ALLOWED_ORIGINS = [o.strip() for o in os.getenv("API_ALLOWED_ORIGINS", "").split(",") if o.strip()]
 
 # ------------------------------------------------------------------ logging
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").strip().upper()
@@ -159,7 +176,7 @@ _PROVIDER_ENV_VAR = {"groq": "GROQ_API_KEY", "google": "GOOGLE_API_KEY"}
 
 # Every variable that holds a credential. Their values are redacted from logs
 # (see src/logging_utils.py) and never shown in the UI.
-SECRET_ENV_VARS = ("GROQ_API_KEY", "GOOGLE_API_KEY", "TAVILY_API_KEY", "HF_TOKEN")
+SECRET_ENV_VARS = ("GROQ_API_KEY", "GOOGLE_API_KEY", "TAVILY_API_KEY", "HF_TOKEN", "DOCANSWER_API_KEY")
 
 _PLACEHOLDER_MARKERS = ("your_", "_here", "xxxx", "changeme")
 
@@ -227,6 +244,8 @@ def validate_config(require_api_keys: bool = False):
         problems.append(f"LOG_FORMAT={LOG_FORMAT!r} must be 'text' or 'json'")
     if LOG_LEVEL not in ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"):
         problems.append(f"LOG_LEVEL={LOG_LEVEL!r} is not a valid level")
+    if API_KEY and (len(API_KEY) < 16 or _looks_like_placeholder(API_KEY)):
+        problems.append("DOCANSWER_API_KEY must be a random value of at least 16 characters")
     if problems:
         raise ConfigError("Invalid configuration: " + "; ".join(problems))
     if require_api_keys:

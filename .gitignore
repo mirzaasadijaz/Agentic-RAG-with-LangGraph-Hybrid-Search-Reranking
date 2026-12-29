@@ -23,6 +23,7 @@ chroma_db/
 # sample knowledge base in data/sample_docs is tracked.
 data/private/
 data/uploads/
+data/sample_docs/web_pages/
 
 # OS / editor
 .DS_Store

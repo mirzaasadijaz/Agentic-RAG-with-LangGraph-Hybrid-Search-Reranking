@@ -28,6 +28,7 @@ Every chunk carries consistent metadata used for citations:
     section     nearest Markdown heading (Markdown only)
     chunk_id    stable id: source + page/section + chunk index
     origin      "internal" (web results use "web", see src/nodes.py)
+    url, title  original address of a saved web page (see src/webpages.py)
 
 Two extras for document Q&A:
   - Each file's metadata (title, author, ...) is indexed as its own small
@@ -64,7 +65,7 @@ from langchain_core.documents import Document
 from langchain_core.retrievers import BaseRetriever
 from langchain_text_splitters import MarkdownHeaderTextSplitter, RecursiveCharacterTextSplitter
 
-from . import config
+from . import config, webpages
 from .logging_utils import get_logger, log_event
 
 logger = get_logger(__name__)
@@ -82,7 +83,8 @@ SUPPORTED_EXTENSIONS = {
 _METADATA_FIELDS = ("title", "author", "subject", "keywords")
 
 # Only these metadata keys are kept on chunks (Chroma accepts scalars only).
-_KEEP_KEYS = ("source", "file_type", "page", "section", "chunk_id", "origin", "is_metadata")
+_KEEP_KEYS = ("source", "file_type", "page", "section", "chunk_id", "origin", "is_metadata",
+              "url", "title")
 
 _MD_HEADERS = [("#", "h1"), ("##", "h2"), ("###", "h3")]
 
@@ -165,6 +167,9 @@ def _load_file(path: Path):
         # prefix the chunk with "Title > Section" so the heading context
         # survives the character-level split below.
         text = normalize_text("\n\n".join(d.page_content for d in loaded))
+        page_meta = {}
+        if path.parent.name == config.WEB_PAGES_FOLDER:
+            page_meta, text = webpages.split_page_header(text)
         sections = MarkdownHeaderTextSplitter(_MD_HEADERS, strip_headers=True).split_text(text)
         out = []
         for s in sections:
@@ -176,7 +181,7 @@ def _load_file(path: Path):
             prefix = " > ".join(trail)
             out.append(Document(
                 page_content=f"{prefix}\n\n{body}" if prefix else body,
-                metadata={"source": path.name, "file_type": file_type, "section": section},
+                metadata={"source": path.name, "file_type": file_type, "section": section, **page_meta},
             ))
         return out, raw_meta, len(loaded)
 
@@ -386,6 +391,9 @@ def build_vectorstore(chunks, persist_directory: str = None):
     """
     persist_directory = persist_directory or config.CHROMA_DIR
     embeddings = get_embeddings()
+    # Without its manifest the index counts as missing, so a rebuild that fails
+    # halfway is reported instead of looking like a healthy, empty index.
+    Path(persist_directory, MANIFEST_FILE).unlink(missing_ok=True)
     Chroma(
         collection_name=config.COLLECTION_NAME,
         embedding_function=embeddings,

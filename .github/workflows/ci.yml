@@ -110,4 +110,4 @@ jobs:
       - name: Smoke test (imports resolve and the graph compiles)
         run: >
           docker run --rm docanswer
-          -c "from src.graph import build_graph; import app; build_graph(); print('graph compiled')"
+          -c "from src.graph import build_graph; import app, api; build_graph(); print('graph compiled')"
