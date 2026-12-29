@@ -24,18 +24,13 @@ from pathlib import Path
 import streamlit as st
 
 from src import config
-from src.graph import build_graph, run_config
+from src.graph import RequestTimeout, build_graph, run_agent
 from src.guardrails import InvalidQuestion, clean_question
+from src.ingestion import IngestError, add_files, add_web_pages, prepare_index
 from src.logging_utils import get_logger, log_event
 from src.ratelimit import SlidingWindowRateLimiter
-from src.retrieval import (
-    SUPPORTED_EXTENSIONS,
-    build_vectorstore,
-    get_retriever,
-    index_status,
-    load_and_split_documents,
-)
-from src.state import initial_state
+from src.retrieval import SUPPORTED_EXTENSIONS, index_status, load_and_split_documents
+from src.webpages import WebPageError
 
 logger = get_logger("app")
 
@@ -124,12 +119,7 @@ _CODE_SPANS = re.compile(r"(```.*?```|`[^`\n]+`)", re.S)
 def get_graph():
     config.validate_config(require_api_keys=True)
     log_event(logger, "app started", **config.public_settings())
-    if config.AUTO_INGEST:
-        chunks = load_and_split_documents(config.DATA_DIR)
-        if index_status(chunks)["state"] != "ok":
-            logger.info("AUTO_INGEST: building the dense index")
-            build_vectorstore(chunks, persist_directory=config.CHROMA_DIR)
-            get_retriever.cache_clear()
+    prepare_index()
     return build_graph()
 
 
@@ -180,20 +170,6 @@ def chat_history_for_agent():
     turns = [m for m in st.session_state.messages if not m.get("failed")]
     return [{"role": m["role"], "content": m["content"]} for m in turns[-config.HISTORY_TURNS * 2:]] \
         if config.HISTORY_TURNS else []
-
-
-class RequestTimeout(Exception):
-    pass
-
-
-def run_agent(graph, question: str, history=None, deadline: float = None):
-    """Yield (node_name, update_dict) for every node that runs."""
-    state = initial_state(question, history)
-    for step in graph.stream(state, stream_mode="updates", config=run_config()):
-        for node_name, update in step.items():
-            yield node_name, (update or {})
-        if deadline and time.monotonic() > deadline:
-            raise RequestTimeout()
 
 
 def list_indexed_files():
@@ -295,6 +271,7 @@ def source_html(s):
         where.append(html.escape(str(s["section"])))
     loc = f' <i>{" · ".join(where)}</i>' if where else ""
     badge = ('<span class="x-badge web">External web</span>' if s["origin"] == "web"
+             else '<span class="x-badge internal">Saved web page</span>' if s["name"].startswith("http")
              else '<span class="x-badge internal">Internal document</span>')
     return (f'<div class="x-src"><div class="h">[{html.escape(s["id"])}] {name}{loc}{badge}</div>'
             f'<div class="t">{html.escape(s["text"])}</div></div>')
@@ -376,39 +353,36 @@ def upload_widget():
     )
 
     if st.button("Add to knowledge base", disabled=not files, type="primary"):
-        data_dir = Path(config.DATA_DIR)
-        data_dir.mkdir(parents=True, exist_ok=True)
+        add_to_knowledge_base(lambda: add_files([(f.name, f.getvalue()) for f in files], overwrite=True))
 
-        too_big = [f.name for f in files if f.size > config.MAX_UPLOAD_MB * 1024 * 1024]
-        if too_big:
-            st.error(f"Files over {config.MAX_UPLOAD_MB} MB were rejected: {', '.join(too_big)}")
-            return
-        for f in files:
-            # Path(...).name strips any directory parts from the filename
-            name = Path(f.name).name
-            if Path(name).suffix.lower() not in SUPPORTED_EXTENSIONS or name.startswith("."):
-                st.error(f"Unsupported file: {name}")
-                return
-            (data_dir / name).write_bytes(f.getbuffer())
+    if config.ENABLE_URL_INGEST:
+        with st.form("web_page", clear_on_submit=True):
+            url = st.text_input("Add a public web page", placeholder="https://example.com/docs")
+            crawl = st.checkbox(f"Follow links on this site (up to {config.CRAWL_MAX_PAGES} pages)")
+            submitted = st.form_submit_button("Add web page")
+        if submitted and url.strip():
+            add_to_knowledge_base(lambda: add_web_pages(url, crawl=crawl))
 
-        try:
-            with st.spinner("Indexing documents..."):
-                chunks = load_and_split_documents(config.DATA_DIR)
-                build_vectorstore(chunks, persist_directory=config.CHROMA_DIR)
-        except Exception as e:
-            logger.error("indexing failed: %s", type(e).__name__)
-            st.error("Indexing failed. Check that the files contain extractable text."
-                     + (f" ({type(e).__name__}: {e})" if config.DEBUG else ""))
-        else:
-            get_retriever.cache_clear()  # drop the stale BM25 index
-            get_graph.clear()            # rebuild the graph with the new retriever
-            get_graph_png.clear()
-            index_status_cached.clear()
-            st.session_state.upload_msg = (
-                f"Indexed {len(chunks)} chunks from {len(files)} new file(s)."
-            )
-            st.session_state.uploader_key += 1  # reset the uploader
-            st.rerun()
+
+def add_to_knowledge_base(add):
+    """Run an ingestion call, show its outcome and refresh the cached index."""
+    try:
+        with st.spinner("Indexing documents..."):
+            result = add()
+    except (IngestError, WebPageError) as e:
+        st.error(str(e))
+    except Exception as e:
+        logger.error("indexing failed: %s", type(e).__name__)
+        st.error("Indexing failed, so nothing was added. Check the server logs."
+                 + (f" ({type(e).__name__}: {e})" if config.DEBUG else ""))
+    else:
+        index_status_cached.clear()
+        note = f" Replaced: {', '.join(result.replaced)}." if result.replaced else ""
+        st.session_state.upload_msg = (
+            f"Added {plural(len(result.files), 'file')}. The index now has {result.chunks} chunks.{note}"
+        )
+        st.session_state.uploader_key += 1  # reset the uploader
+        st.rerun()
 
 
 def sidebar_rest():

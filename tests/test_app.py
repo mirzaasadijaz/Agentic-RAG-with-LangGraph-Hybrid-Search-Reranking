@@ -3,13 +3,14 @@ Headless tests of the Streamlit UI (streamlit.testing.AppTest) with the agent
 graph replaced by a fake, so no models or API keys are needed.
 """
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-from src import config, prompts
+from src import config, ingestion, prompts, webpages
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
 
@@ -131,3 +132,29 @@ def test_uploads_hidden_in_public_demo(fake, monkeypatch):
     at = _app().run()
     assert not [b for b in at.sidebar.button if b.label == "Add to knowledge base"]
     assert any("Uploads are disabled" in c.value for c in at.sidebar.caption)
+
+
+def test_web_page_form_is_opt_in(fake, monkeypatch):
+    assert not _app().run().sidebar.text_input
+    added = []
+    result = SimpleNamespace(files=["example-com.md"], replaced=[], chunks=3)
+    monkeypatch.setattr(config, "ENABLE_URL_INGEST", True)
+    monkeypatch.setattr(ingestion, "add_web_pages", lambda url, crawl: added.append((url, crawl)) or result)
+    at = _app().run()
+    at.sidebar.text_input[0].set_value("https://example.com/")
+    next(b for b in at.sidebar.button if b.label == "Add web page").click().run()
+    assert added == [("https://example.com/", False)]
+    assert any("Added 1 file" in m.value for m in at.sidebar.success)
+    assert not at.exception
+
+
+def test_refused_web_page_shows_the_reason(fake, monkeypatch):
+    def refuse(url, crawl):
+        raise webpages.WebPageError("That address is not a public website.")
+
+    monkeypatch.setattr(config, "ENABLE_URL_INGEST", True)
+    monkeypatch.setattr(ingestion, "add_web_pages", refuse)
+    at = _app().run()
+    at.sidebar.text_input[0].set_value("http://localhost/")
+    next(b for b in at.sidebar.button if b.label == "Add web page").click().run()
+    assert any("not a public website" in e.value for e in at.error)

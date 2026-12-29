@@ -21,6 +21,8 @@ Every loop is bounded by `retry_count` vs. `MAX_RETRIES` (see src/nodes.py),
 and LangGraph's recursion_limit (GRAPH_RECURSION_LIMIT) is a second guard, so
 the graph always terminates.
 """
+import time
+
 from langgraph.graph import END, START, StateGraph
 
 from . import config, nodes
@@ -86,6 +88,20 @@ def build_graph():
 def run_config() -> dict:
     """Per-run LangGraph config: a hard ceiling on steps."""
     return {"recursion_limit": config.GRAPH_RECURSION_LIMIT}
+
+
+class RequestTimeout(Exception):
+    """The per-request time budget ran out."""
+
+
+def run_agent(graph, question: str, history=None, deadline: float = None):
+    """Yield (node_name, update_dict) for every node that runs."""
+    state = initial_state(question, history)
+    for step in graph.stream(state, stream_mode="updates", config=run_config()):
+        for node_name, update in step.items():
+            yield node_name, (update or {})
+        if deadline and time.monotonic() > deadline:
+            raise RequestTimeout()
 
 
 def ask(graph, question: str, chat_history=None) -> dict:

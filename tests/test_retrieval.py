@@ -11,7 +11,6 @@ from pathlib import Path
 from unittest.mock import patch
 
 from langchain_core.documents import Document
-from langchain_core.embeddings import Embeddings
 from langchain_core.retrievers import BaseRetriever
 
 from src import config, retrieval
@@ -25,6 +24,7 @@ from src.retrieval import (
     index_status,
     load_and_split_documents,
 )
+from tests.conftest import FakeEmbeddings
 
 EXPECTED_SOURCES = {
     "company_overview.md", "company_policies.pdf", "faq.md",
@@ -179,19 +179,9 @@ def test_pipeline_without_reranking_returns_top_n(sample_chunks, monkeypatch):
 # ------------------------------------------------------------- index
 
 
-class _FakeEmbeddings(Embeddings):
-    """Offline stand-in for the HuggingFace model, so index tests need no download."""
-
-    def embed_documents(self, texts):
-        return [[float(len(t) % 7) + 1, float(len(t) % 5) + 1, 1.0] for t in texts]
-
-    def embed_query(self, text):
-        return self.embed_documents([text])[0]
-
-
 def test_rebuilding_the_index_does_not_duplicate_chunks(tmp_path, sample_chunks):
     """Regression: re-running ingest used to append a second copy of every chunk."""
-    with patch("src.retrieval.get_embeddings", return_value=_FakeEmbeddings()), \
+    with patch("src.retrieval.get_embeddings", return_value=FakeEmbeddings()), \
          patch("src.retrieval.build_kb_description", return_value="test kb"):
         first = build_vectorstore(sample_chunks, persist_directory=str(tmp_path))
         assert len(first.get()["ids"]) == len(sample_chunks)
@@ -201,7 +191,7 @@ def test_rebuilding_the_index_does_not_duplicate_chunks(tmp_path, sample_chunks)
 
 def test_index_status_detects_missing_and_stale_index(tmp_path, sample_chunks):
     assert index_status(sample_chunks, str(tmp_path))["state"] == "missing"
-    with patch("src.retrieval.get_embeddings", return_value=_FakeEmbeddings()), \
+    with patch("src.retrieval.get_embeddings", return_value=FakeEmbeddings()), \
          patch("src.retrieval.build_kb_description", return_value="test kb"):
         build_vectorstore(sample_chunks, persist_directory=str(tmp_path))
     assert index_status(sample_chunks, str(tmp_path))["state"] == "ok"

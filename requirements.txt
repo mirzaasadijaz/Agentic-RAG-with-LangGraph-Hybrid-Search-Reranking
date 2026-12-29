@@ -35,3 +35,13 @@ streamlit>=1.45.0
 # Document loaders: PDF (note: PyMuPDF is AGPL-3.0 licensed) and Word.
 pymupdf>=1.24.0
 docx2txt>=0.8
+
+# HTTP API (api.py): FastAPI, its server, and multipart file uploads
+fastapi>=0.141.1
+uvicorn>=0.52.4
+python-multipart>=0.0.32
+
+# Adding public web pages (src/webpages.py)
+beautifulsoup4>=4.15.0
+urllib3>=2.8.0
+certifi
