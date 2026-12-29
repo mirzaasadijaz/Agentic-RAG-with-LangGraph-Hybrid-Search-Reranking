@@ -32,6 +32,19 @@ docker run -d -p 8502:8501 --env-file .env -e AUTO_INGEST=true \
 
 The container needs about 2 GB of RAM (embedding model + reranker + Python).
 
+### HTTP API
+
+```bash
+docker compose run --rm docanswer ingest.py     # the index must exist first
+docker compose --profile api up -d              # http://localhost:8000/docs
+```
+
+Set `DOCANSWER_API_KEY` in `.env` first. Compose publishes the port on this
+machine only; put an HTTPS reverse proxy in front before opening it to others,
+because the key travels in a request header. Behind a proxy, start Uvicorn with
+`--proxy-headers --forwarded-allow-ips <proxy address>`, so that rate limits
+apply per client instead of to the proxy.
+
 ## 3. Public demonstration deployment
 
 Use the fictional sample knowledge base only. Recommended `.env` for a public demo:

@@ -70,6 +70,10 @@ and ask one of the example questions.
   `chunk_id`, `origin`) with stable ids, so citations survive re-indexing.
 - **Conversation history**: follow-ups such as *"and on Enterprise?"* are
   rewritten into standalone questions using the last few turns.
+- **HTTP API**: the same agent over FastAPI, with an API key, rate limits,
+  citations in the response and progress as Server-Sent Events.
+- **Web pages as documents** (opt-in): add a public page, or a small same-site
+  crawl, and get answers that link back to it.
 - **Configurable everything**: top-k, fusion weights, rerank on/off, retries,
   timeouts, limits — all from environment variables, validated at startup.
 - **Structured logging**: text or JSON lines with secret redaction.
@@ -83,7 +87,9 @@ and ask one of the example questions.
 ```mermaid
 flowchart LR
     U[User] --> UI[Streamlit UI<br/>rate limits, input checks]
+    P[Other programs] --> API[FastAPI<br/>API key, rate limits]
     UI --> G[LangGraph agent]
+    API --> G
     G --> R[Hybrid retriever]
     R --> D[(Chroma<br/>dense vectors)]
     R --> B[BM25<br/>in-memory]
@@ -163,6 +169,8 @@ Answer-level metrics (correctness, citation precision, abstention) come from
 | Reranker | FlashRank `ms-marco-MiniLM-L-12-v2` (ONNX) |
 | Web fallback | Tavily (optional) |
 | UI | Streamlit |
+| HTTP API | FastAPI, Uvicorn |
+| Web page ingestion | urllib3, Beautiful Soup (optional) |
 | Testing / CI | pytest, Streamlit AppTest, GitHub Actions |
 | Packaging | Docker, Docker Compose |
 
@@ -170,6 +178,7 @@ Answer-level metrics (correctness, citation precision, abstention) come from
 
 ```
 ├── app.py                     # Streamlit UI (DocAnswer)
+├── api.py                     # HTTP API (FastAPI)
 ├── ingest.py                  # builds the Chroma index (safe to re-run)
 ├── compare_retrieval.py       # single-query comparison + retrieval benchmark
 ├── evaluate_answers.py        # answer-level benchmark (needs API keys)
@@ -180,6 +189,8 @@ Answer-level metrics (correctness, citation precision, abstention) come from
 │   ├── graph.py               # wires nodes into the StateGraph
 │   ├── nodes.py               # nodes, routing, citations, fallbacks
 │   ├── retrieval.py           # loading, chunk metadata, hybrid search, rerank, index status
+│   ├── ingestion.py           # adding documents at runtime: checks, rollback, re-index
+│   ├── webpages.py            # fetching public web pages safely
 │   ├── guardrails.py          # input validation, passage delimiting, injection heuristics
 │   ├── prompts.py             # prompt templates
 │   ├── chains.py              # LCEL chains
@@ -235,6 +246,8 @@ cp .env.example .env    # then add your keys
 | `DENSE_K`, `SPARSE_K`, `DENSE_WEIGHT`, `SPARSE_WEIGHT`, `RERANK_TOP_N`, `RERANK_ENABLED` | No | Retrieval tuning |
 | `MAX_RETRIES`, `LLM_TIMEOUT_SECONDS`, `REQUEST_TIMEOUT_SECONDS` | No | Reliability bounds |
 | `RATE_LIMIT_PER_MINUTE`, `GLOBAL_RATE_LIMIT_PER_MINUTE`, `MAX_QUESTION_CHARS` | No | Demo protections |
+| `DOCANSWER_API_KEY`, `API_ALLOWED_ORIGINS` | Key needed to add documents over the API | HTTP API access |
+| `ENABLE_URL_INGEST`, `CRAWL_MAX_PAGES` | No, default `false` / `10` | Adding public web pages by URL |
 | `LOG_LEVEL`, `LOG_FORMAT` (`text`/`json`) | No | Logging |
 
 All variables are listed with defaults in [`.env.example`](.env.example).
@@ -262,6 +275,34 @@ To use your own documents, point `DATA_DIR` at a folder of `.pdf`, `.md`,
 `.txt`, `.docx` or `.csv` files and re-run `python ingest.py`. Keep private
 documents outside the repository (`data/private/` is git-ignored).
 
+## HTTP API
+
+```bash
+export DOCANSWER_API_KEY=$(python -c "import secrets; print(secrets.token_urlsafe(32))")
+uvicorn api:app --port 8000        # interactive docs at http://localhost:8000/docs
+
+curl http://localhost:8000/api/chat -H "X-API-Key: $DOCANSWER_API_KEY" \
+  -H "Content-Type: application/json" -d '{"question": "How much does the Business plan cost?"}'
+```
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/health` | Index state and enabled features (no key needed) |
+| GET | `/api/sources` | Indexed documents with chunk counts |
+| POST | `/api/chat` | `{question, history}` in; `{answer, answer_type, citations, used_web, retries}` out |
+| POST | `/api/chat/stream` | Same input; `step`, `answer` or `error`, and `done` events |
+| POST | `/api/ingest/documents` | Multipart `files`; `?overwrite=true` replaces files with the same name |
+| POST | `/api/ingest/url` | `{url, crawl, max_pages}`; needs `ENABLE_URL_INGEST=true` |
+
+- The server stores no conversations: send earlier turns as
+  `history: [{"role": "user", "content": "..."}, {"role": "assistant", "content": "..."}]`.
+- The stream reports agent steps live but sends the answer in one piece, because
+  the answer is checked against the sources before anyone sees it.
+- Without `DOCANSWER_API_KEY`, chat works without a key and adding documents is
+  disabled. Set a key before exposing the port.
+- The API and the UI are separate processes. After one of them adds documents,
+  restart the other so that it loads the new index.
+
 ## Docker instructions
 
 ```bash
@@ -276,6 +317,8 @@ docker compose up                             # http://localhost:8502
 - `./data` is mounted read-only, so in-app uploads are disabled in Compose.
 - `AUTO_INGEST=true` builds the index on first start instead of the manual step.
 - The image runs as a non-root user and has a health check on `/_stcore/health`.
+- `docker compose --profile api up` also starts the HTTP API on
+  `http://localhost:8000` (this machine only).
 - GPU build: `docker compose build --build-arg TORCH_INDEX_URL=https://pypi.org/simple`.
 
 Public demo deployment options are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
@@ -294,7 +337,9 @@ staleness detection, reranker wiring, prompt-variable wiring (the class of bug
 that previously disabled the router and rewriter), every graph path
 (answer, rewrite loops, abstention, web fallback labelling, provider failures,
 follow-ups), citation parsing, guardrails, rate limiting, log redaction,
-benchmark metrics and dataset integrity, and the Streamlit UI via `AppTest`.
+benchmark metrics and dataset integrity, the Streamlit UI via `AppTest`, the
+HTTP API (access, limits, errors, streaming), upload checks and rollback, and
+web page fetching (private addresses, redirects, DNS rebinding, size limits).
 
 GitHub Actions runs three jobs: offline unit tests plus a BM25 benchmark smoke
 test; real-model tests plus the full retrieval benchmark (results uploaded as
@@ -313,6 +358,11 @@ an artifact); and a Docker build with an import/graph smoke test.
 - Answer-level metrics (correctness, citation precision, abstention) have not
   been executed yet; they need LLM API keys.
 - Scanned PDFs need OCR before indexing.
+- Adding documents re-indexes the whole collection, and questions asked during
+  a rebuild can fail with "temporarily unavailable".
+- Web page ingestion reads static HTML only (no JavaScript), connects directly
+  rather than through an HTTP proxy, and doesn't read `robots.txt`: add only
+  sites you may copy.
 
 ## Security considerations
 
@@ -324,6 +374,10 @@ an artifact); and a Docker build with an import/graph smoke test.
   [`src/guardrails.py`](src/guardrails.py)).
 - `PUBLIC_DEMO=true` disables uploads (which would otherwise let visitors add
   documents to the shared index) and hides internal error details.
+- Uploads are checked for type, size and readable text before anything is
+  written, and a failed batch leaves the knowledge base files unchanged.
+- Web page ingestion is opt-in. It connects only to public addresses it has
+  checked, and checks every redirect again (see [`src/webpages.py`](src/webpages.py)).
 - Web search is opt-in, so questions are never sent to a third party by default.
 - Chroma runs embedded (no network server). Current `chromadb` advisories
   (CVE-2026-45829, -45830, -45831, -45833) affect the Chroma HTTP server, which
@@ -331,6 +385,12 @@ an artifact); and a Docker build with an import/graph smoke test.
 - PyMuPDF is AGPL-3.0 licensed; check that this suits your distribution model.
 - The original sample PDF (a commercial maths textbook) was removed from the
   working tree but remains in Git history.
+
+## Related project
+
+[`advanced-rag-chatbot`](https://github.com/mirzaasadijaz/advanced-rag-chatbot)
+is an earlier project by the same author. Its HTTP API, web page ingestion and
+source listing were adapted for DocAnswer, which is the maintained successor.
 
 ## License
 
